@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\playwright-csharp-automation\\PlaywrightTests\\PlaywrightTests.csproj": {}
+    "C:\\Users\\Owner\\Source\\Repos\\playwright-csharp-automation\\PlaywrightTests\\PlaywrightTests.csproj": {}
   },
   "projects": {
-    "C:\\playwright-csharp-automation\\PlaywrightTests\\PlaywrightTests.csproj": {
+    "C:\\Users\\Owner\\Source\\Repos\\playwright-csharp-automation\\PlaywrightTests\\PlaywrightTests.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\playwright-csharp-automation\\PlaywrightTests\\PlaywrightTests.csproj",
+        "projectUniqueName": "C:\\Users\\Owner\\Source\\Repos\\playwright-csharp-automation\\PlaywrightTests\\PlaywrightTests.csproj",
         "projectName": "PlaywrightTests",
-        "projectPath": "C:\\playwright-csharp-automation\\PlaywrightTests\\PlaywrightTests.csproj",
-        "packagesPath": "C:\\Users\\HEBA\\.nuget\\packages\\",
-        "outputPath": "C:\\playwright-csharp-automation\\PlaywrightTests\\obj\\",
+        "projectPath": "C:\\Users\\Owner\\Source\\Repos\\playwright-csharp-automation\\PlaywrightTests\\PlaywrightTests.csproj",
+        "packagesPath": "C:\\Users\\Owner\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Owner\\Source\\Repos\\playwright-csharp-automation\\PlaywrightTests\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\HEBA\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Owner\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -50,6 +50,10 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "dependencies": {
+            "ExtentReports": {
+              "target": "Package",
+              "version": "[4.1.0, )"
+            },
             "Microsoft.NET.Test.Sdk": {
               "target": "Package",
               "version": "[17.12.0, )"
@@ -62,13 +66,33 @@
               "target": "Package",
               "version": "[4.2.2, )"
             },
-            "NUnit.Analyzers": {
-              "target": "Package",
-              "version": "[4.4.0, )"
-            },
             "NUnit3TestAdapter": {
               "target": "Package",
               "version": "[4.6.0, )"
+            },
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.3, )"
+            },
+            "Newtonsoft.Json.Schema": {
+              "target": "Package",
+              "version": "[4.0.1, )"
+            },
+            "Reqnroll": {
+              "target": "Package",
+              "version": "[2.2.0, )"
+            },
+            "Reqnroll.NUnit": {
+              "target": "Package",
+              "version": "[2.2.0, )"
+            },
+            "Reqnroll.Tools.MsBuild.Generation": {
+              "target": "Package",
+              "version": "[2.2.0, )"
+            },
+            "RestSharp": {
+              "target": "Package",
+              "version": "[112.1.0, )"
             },
             "coverlet.collector": {
               "target": "Package",
@@ -91,7 +115,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.304/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

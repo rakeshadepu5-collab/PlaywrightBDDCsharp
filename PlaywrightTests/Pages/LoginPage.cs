@@ -1,4 +1,5 @@
 ﻿using Microsoft.Playwright;
+using PlaywrightTests.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,9 +25,9 @@ namespace PlaywrightTests.Pages
 
         public async Task LoginAsync (string email, string password)
     {
-            await EmailInput.FillAsync(email);
-            await PasswordInput.FillAsync(password);
-            await LoginButton.ClickAsync(); 
+            await EmailInput.FillLoggedAsync(_page, email, "Typed email");
+            await PasswordInput.FillLoggedAsync(_page, password, "Typed password");
+            await LoginButton.ClickLoggedAsync(_page, "Clicked Login"); 
      }
     public async Task<bool> IsMyAccountVisibleAsync()
     {

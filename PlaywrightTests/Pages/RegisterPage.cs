@@ -1,4 +1,5 @@
 ﻿using Microsoft.Playwright;
+using PlaywrightTests.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,13 +24,13 @@ namespace PlaywrightTests.Pages
 
         public async Task RegisterAsync(string first, string last, string email, string pass)
         {
-            await GenderFemale.CheckAsync();
-            await FirstName.FillAsync(first);
-            await LastName.FillAsync(last);
-            await Email.FillAsync(email);
-            await Password.FillAsync(pass);
-            await Confirm.FillAsync(pass);
-            await RegisterBtn.ClickAsync();
+            await GenderFemale.CheckLoggedAsync(_page, "Selected gender: Female");
+            await FirstName.FillLoggedAsync(_page, first, "Entered first name");
+            await LastName.FillLoggedAsync(_page, last, "Entered last name");
+            await Email.FillLoggedAsync(_page, email, "Entered email");
+            await Password.FillLoggedAsync(_page, pass, "Entered password");
+            await Confirm.FillLoggedAsync(_page, pass, "Entered confirm password");
+            await RegisterBtn.ClickLoggedAsync(_page, "Clicked Register");
 
         }
         public ILocator SuccessMessage => SuccessMsg;
