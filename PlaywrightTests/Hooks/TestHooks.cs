@@ -67,20 +67,6 @@ namespace PlaywrightTests.Hooks
         [BeforeScenario]
         public async Task BeforeScenario()
         {
-            // Load configuration from appsettings.json if available
-            if (File.Exists("appsettings.json"))
-            {
-                var json = await File.ReadAllTextAsync("appsettings.json");
-                var doc = JsonDocument.Parse(json);
-                var root = doc.RootElement;
-
-                _baseUrl = root.GetProperty("baseUrl").GetString()!;
-                _browserType = root.GetProperty("browser").GetString()!;
-                _headless = root.GetProperty("headless").GetBoolean();
-                _viewportWidth = root.GetProperty("viewport").GetProperty("width").GetInt32();
-                _viewportHeight = root.GetProperty("viewport").GetProperty("height").GetInt32();
-            }
-
             // Create Extent test node for this scenario
             var scenarioName = _scenarioContext.ScenarioInfo.Title;
             var tags = _scenarioContext.ScenarioInfo.Tags;
@@ -102,6 +88,34 @@ namespace PlaywrightTests.Hooks
             // Store reporter in scenario context for step definitions
             _scenarioContext.Set(_reporter, "reporter");
             Logger.SetReporter(_reporter);
+            
+            // Check if this is an API test (no browser needed)
+            bool isApiTest = tags.Any(t => t.Equals("API", StringComparison.OrdinalIgnoreCase));
+            _scenarioContext.Set(isApiTest, "isApiTest");
+            
+            if (isApiTest)
+            {
+                // API test - no browser initialization needed
+                _extent.AddSystemInfo("Test Type", "API");
+                return;
+            }
+            
+            // UI test - initialize browser
+            _extent.AddSystemInfo("Test Type", "UI");
+            
+            // Load configuration from appsettings.json if available
+            if (File.Exists("appsettings.json"))
+            {
+                var json = await File.ReadAllTextAsync("appsettings.json");
+                var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                _baseUrl = root.GetProperty("baseUrl").GetString()!;
+                _browserType = root.GetProperty("browser").GetString()!;
+                _headless = root.GetProperty("headless").GetBoolean();
+                _viewportWidth = root.GetProperty("viewport").GetProperty("width").GetInt32();
+                _viewportHeight = root.GetProperty("viewport").GetProperty("height").GetInt32();
+            }
             
             // Update system info with browser type
             _extent.AddSystemInfo("Browser", _browserType);
@@ -147,19 +161,28 @@ namespace PlaywrightTests.Hooks
         {
             var scenarioError = _scenarioContext.TestError;
             var scenarioName = _scenarioContext.ScenarioInfo.Title;
+            bool isApiTest = _scenarioContext.Get<bool>("isApiTest");
             
             if (scenarioError != null)
             {
-                try
+                if (!isApiTest && _page != null)
                 {
-                    // Capture screenshot on failure [[memory:8642335]]
-                    var bytes = await _page.ScreenshotAsync(new PageScreenshotOptions { FullPage = true });
-                    _reporter.LogStepWithScreenshot($"FAILURE: {scenarioError.Message}", bytes, LogLevel.Fail);
-                    _reporter.LogFail(scenarioError.Message, scenarioError.StackTrace);
+                    try
+                    {
+                        // Capture screenshot on failure for UI tests [[memory:8642335]]
+                        var bytes = await _page.ScreenshotAsync(new PageScreenshotOptions { FullPage = true });
+                        _reporter.LogStepWithScreenshot($"FAILURE: {scenarioError.Message}", bytes, LogLevel.Fail);
+                        _reporter.LogFail(scenarioError.Message, scenarioError.StackTrace);
+                    }
+                    catch (Exception ex)
+                    {
+                        _reporter.LogWarning($"Failed to capture screenshot: {ex.Message}");
+                    }
                 }
-                catch (Exception ex)
+                else
                 {
-                    _reporter.LogWarning($"Failed to capture screenshot: {ex.Message}");
+                    // API test - just log the error without screenshot
+                    _reporter.LogFail(scenarioError.Message, scenarioError.StackTrace);
                 }
                 
                 _reporter.OnTestEnd(scenarioName, TestStatus.Fail, scenarioError.Message);
@@ -169,28 +192,38 @@ namespace PlaywrightTests.Hooks
                 _reporter.OnTestEnd(scenarioName, TestStatus.Pass);
             }
 
-            // Close the context to finalize video
-            await _context.CloseAsync();
-
-            // Try to attach video path
-            try
+            // Cleanup browser resources for UI tests only
+            if (!isApiTest)
             {
-                if (_page?.Video != null)
+                if (_context != null)
                 {
-                    var videoPath = await _page.Video.PathAsync();
-                    if (!string.IsNullOrWhiteSpace(videoPath) && File.Exists(videoPath))
+                    // Close the context to finalize video
+                    await _context.CloseAsync();
+
+                    // Try to attach video path
+                    try
                     {
-                        _reporter.AttachVideo(videoPath, "Scenario Recording");
+                        if (_page?.Video != null)
+                        {
+                            var videoPath = await _page.Video.PathAsync();
+                            if (!string.IsNullOrWhiteSpace(videoPath) && File.Exists(videoPath))
+                            {
+                                _reporter.AttachVideo(videoPath, "Scenario Recording");
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _reporter.LogWarning($"Could not resolve video path: {ex.Message}");
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                _reporter.LogWarning($"Could not resolve video path: {ex.Message}");
-            }
 
-            // Close browser
-            await _browser.CloseAsync();
+                if (_browser != null)
+                {
+                    // Close browser
+                    await _browser.CloseAsync();
+                }
+            }
 
             // Flush reporters
             _reporter.Flush();
@@ -227,17 +260,26 @@ namespace PlaywrightTests.Hooks
         [AfterStep]
         public async Task AfterStep()
         {
-            // Log step with screenshot after each step [[memory:8642335]]
             var stepText = _scenarioContext.StepContext.StepInfo.Text;
+            bool isApiTest = _scenarioContext.Get<bool>("isApiTest");
             
-            try
+            if (isApiTest)
             {
-                var bytes = await _page.ScreenshotAsync(new PageScreenshotOptions { FullPage = false });
-                _reporter.LogStepWithScreenshot(stepText, bytes);
+                // API test - just log the step without screenshot
+                _reporter.LogInfo(stepText);
             }
-            catch (Exception ex)
+            else
             {
-                _reporter.LogWarning($"{stepText} (Screenshot failed: {ex.Message})");
+                // UI test - log step with screenshot [[memory:8642335]]
+                try
+                {
+                    var bytes = await _page.ScreenshotAsync(new PageScreenshotOptions { FullPage = false });
+                    _reporter.LogStepWithScreenshot(stepText, bytes);
+                }
+                catch (Exception ex)
+                {
+                    _reporter.LogWarning($"{stepText} (Screenshot failed: {ex.Message})");
+                }
             }
         }
     }
